@@ -59,13 +59,7 @@ const Register = () => {
                             required
                         />
                     </div>
-                    <div className="form-group">
-                        <label>Role</label>
-                        <select name="role" value={formData.role} onChange={handleChange}>
-                            <option value="user">User</option>
-                            <option value="admin">Admin</option>
-                        </select>
-                    </div>
+
                     <button type="submit" className="btn btn-primary" style={{ width: "100%" }}>
                         Register
                     </button>
