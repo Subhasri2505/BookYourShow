@@ -3,28 +3,35 @@ const bcrypt = require("bcryptjs");
 
 const seedAdmin = async () => {
     try {
-        const adminEmail = "admin@gmail.com";
-        const adminExists = await User.findOne({ email: adminEmail });
+        const admins = [
+            { name: "Admin", email: "admin@gmail.com", password: "admin" },
+            { name: "Admin One", email: "admin1@gmail.com", password: "admin" },
+            { name: "Admin Two", email: "admin2@gmail.com", password: "admin" }
+        ];
 
-        if (adminExists) {
-            console.log("Admin user already exists.");
-            return;
+        for (const adminData of admins) {
+            const adminExists = await User.findOne({ email: adminData.email });
+
+            if (adminExists) {
+                console.log(`Admin user ${adminData.email} already exists.`);
+                continue;
+            }
+
+            const salt = await bcrypt.genSalt(10);
+            const hashedPassword = await bcrypt.hash(adminData.password, salt);
+
+            const newAdmin = new User({
+                name: adminData.name,
+                email: adminData.email,
+                password: hashedPassword,
+                role: "admin"
+            });
+
+            await newAdmin.save();
+            console.log(`Admin user ${adminData.email} created successfully`);
         }
-
-        const salt = await bcrypt.genSalt(10);
-        const hashedPassword = await bcrypt.hash("admin", salt);
-
-        const newAdmin = new User({
-            name: "Admin",
-            email: adminEmail,
-            password: hashedPassword,
-            role: "admin"
-        });
-
-        await newAdmin.save();
-        console.log("Default Admin user created successfully");
     } catch (error) {
-        console.error("Error seeding admin user:", error);
+        console.error("Error seeding admin users:", error);
     }
 };
 
