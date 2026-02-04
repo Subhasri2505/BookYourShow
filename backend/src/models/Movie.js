@@ -15,12 +15,23 @@ const movieSchema = new mongoose.Schema(
             required: true
         },
         genre: {
-            type: String,
+            type: [String],
             required: true
         },
         language: {
-            type: String,
+            type: [String],
             required: true
+        },
+        rating: {
+            type: Number,
+            default: 0
+        },
+        trailerUrl: {
+            type: String
+        },
+        isUpcoming: {
+            type: Boolean,
+            default: false
         },
         releaseDate: {
             type: Date,

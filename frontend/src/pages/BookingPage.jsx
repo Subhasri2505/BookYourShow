@@ -6,7 +6,6 @@ import AuthContext from "../context/AuthContext";
 const BookingPage = () => {
     const { id } = useParams();
     const navigate = useNavigate();
-    const { user } = useContext(AuthContext);
     const [movie, setMovie] = useState(null);
     const [theaters, setTheaters] = useState([]);
     const [selectedTheater, setSelectedTheater] = useState("");
@@ -29,56 +28,124 @@ const BookingPage = () => {
 
     const handleBook = async (e) => {
         e.preventDefault();
-        if (!process.env.NODE_ENV || process.env.NODE_ENV === 'development') {
-            // Basic validation
-            if (!selectedTheater || !seats || !showtime) {
-                alert("Please fill all fields");
-                return;
-            }
-        }
-
         try {
-            await api.post("/bookings", {
-                movie: id,
-                theater: selectedTheater,
-                showtime: showtime, // In real app, this would be a date object
-                seats: seats.split(",").map(s => s.trim()),
-                totalPrice: 100 * seats.split(",").length // Mock price calculation
+            // Updated to match new backend logic eventually
+            await api.post("/bookings/lock", {
+                showId: "placeholder_show_id", // In real flow, user selects show first
+                seatNumbers: seats.split(",").map(s => s.trim())
             });
-            alert("Booking Successful!");
+            alert("Seats locked! Proceeding to payment (Simulated)");
+            // After successful "payment"
+            await api.post("/bookings/confirm", {
+                showId: "placeholder_show_id",
+                seatNumbers: seats.split(",").map(s => s.trim()),
+                transactionId: "MOCK_TXN_" + Date.now(),
+                paymentMethod: "Credit Card",
+                amount: 150 * seats.split(",").length
+            });
+            alert("Booking Confirmed!");
             navigate("/");
         } catch (error) {
-            alert("Booking Failed");
+            alert(error.response?.data?.message || "Booking Failed");
         }
     };
 
-    if (!movie) return <div className="container">Loading...</div>;
+    if (!movie) return (
+        <div className="container" style={{ marginTop: '4rem', textAlign: 'center' }}>
+            <div className="glass" style={{ padding: '2rem', borderRadius: '20px' }}>
+                <h2>Loading movie details...</h2>
+            </div>
+        </div>
+    );
 
     return (
-        <div className="container">
-            <div className="card">
-                <h2>Book Tickets for: {movie.title}</h2>
-                <form onSubmit={handleBook}>
-                    <div className="form-group">
-                        <label>Select Theater</label>
-                        <select value={selectedTheater} onChange={(e) => setSelectedTheater(e.target.value)} required>
-                            <option value="">Select a theater</option>
-                            {theaters.map(t => (
-                                <option key={t._id} value={t._id}>{t.name} - {t.city}</option>
-                            ))}
-                        </select>
+        <div className="booking-page container">
+            <div className="booking-hero glass">
+                <div className="movie-poster-large">
+                    {movie.poster ? (
+                        <img
+                            src={movie.poster}
+                            alt={movie.title}
+                            referrerPolicy="no-referrer"
+                            onError={(e) => { e.target.onerror = null; e.target.src = "https://via.placeholder.com/400x600?text=No+Image"; }}
+                        />
+                    ) : (
+                        <div className="no-poster-large">No Image Available</div>
+                    )}
+                </div>
+                <div className="booking-details">
+                    <span className="badge-primary">{movie.genre}</span>
+                    <h1>{movie.title}</h1>
+                    <div className="movie-stats">
+                        <span>🕒 {movie.duration} mins</span>
+                        <span>⭐ {movie.rating || 'N/A'}</span>
+                        <span>🌐 {movie.language}</span>
                     </div>
-                    <div className="form-group">
-                        <label>Showtime</label>
-                        <input type="datetime-local" value={showtime} onChange={(e) => setShowtime(e.target.value)} required />
-                    </div>
-                    <div className="form-group">
-                        <label>Seats (comma separated, e.g. A1, A2)</label>
-                        <input value={seats} onChange={(e) => setSeats(e.target.value)} required />
-                    </div>
-                    <button className="btn btn-primary">Confirm Booking</button>
-                </form>
+                    <p className="description">{movie.description}</p>
+                </div>
             </div>
+
+            <section className="booking-section">
+                <div className="card glass">
+                    <h2>Select Your Experience</h2>
+                    <form onSubmit={handleBook} className="booking-form">
+                        <div className="input-grid">
+                            <div className="input-group">
+                                <label>Theater</label>
+                                <select
+                                    className="glass"
+                                    value={selectedTheater}
+                                    onChange={(e) => setSelectedTheater(e.target.value)}
+                                    required
+                                >
+                                    <option value="">Choose a venue</option>
+                                    {theaters.map(t => (
+                                        <option key={t._id} value={t._id}>{t.name} - {t.city}</option>
+                                    ))}
+                                </select>
+                            </div>
+                            <div className="input-group">
+                                <label>Preferred Show Date & Time</label>
+                                <input
+                                    type="datetime-local"
+                                    value={showtime}
+                                    onChange={(e) => setShowtime(e.target.value)}
+                                    required
+                                />
+                            </div>
+                        </div>
+
+                        <div className="input-group">
+                            <label>Seats Selection (e.g., A1, A2, B3)</label>
+                            <input
+                                placeholder="Enter seat numbers separated by commas"
+                                value={seats}
+                                onChange={(e) => setSeats(e.target.value)}
+                                required
+                            />
+                        </div>
+
+                        <div className="price-summary card glass">
+                            <div className="price-row">
+                                <span>Ticket Price</span>
+                                <span>₹150.00</span>
+                            </div>
+                            <div className="price-row">
+                                <span>Qty</span>
+                                <span>{seats ? seats.split(',').length : 0}</span>
+                            </div>
+                            <div className="price-row total">
+                                <span>Total Amount</span>
+                                <span>₹{(seats ? seats.split(',').length : 0) * 150}.00</span>
+                            </div>
+                        </div>
+
+                        <button className="btn btn-primary btn-full btn-lg">
+                            Secure My Seats
+                        </button>
+                    </form>
+                </div>
+            </section>
         </div>
     );
 };

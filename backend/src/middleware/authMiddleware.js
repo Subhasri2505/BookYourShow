@@ -28,11 +28,22 @@ const protect = async (req, res, next) => {
 };
 
 const admin = (req, res, next) => {
-    if (req.user && req.user.role === "admin") {
+    if (req.user && req.user.role === "Admin") {
         next();
     } else {
-        res.status(401).json({ message: "Not authorized as an admin" });
+        res.status(403).json({ message: "Not authorized as an admin" });
     }
 };
 
-module.exports = { protect, admin };
+const authorize = (...roles) => {
+    return (req, res, next) => {
+        if (!req.user || !roles.includes(req.user.role)) {
+            return res.status(403).json({
+                message: `User role ${req.user ? req.user.role : "none"} is not authorized to access this route`
+            });
+        }
+        next();
+    };
+};
+
+module.exports = { protect, admin, authorize };

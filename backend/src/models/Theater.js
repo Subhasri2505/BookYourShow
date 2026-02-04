@@ -18,11 +18,11 @@ const theaterSchema = new mongoose.Schema(
             type: String,
             required: false
         },
-        capacity: {
-            type: Number,
+        owner: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "User",
             required: true
-        },
-        // We can add more complex fields like 'screens' or 'amenities' later if needed
+        }
     },
     { timestamps: true }
 );

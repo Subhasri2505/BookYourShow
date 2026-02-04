@@ -17,8 +17,15 @@ const userSchema = new mongoose.Schema(
         },
         role: {
             type: String,
-            default: "user"
-        }
+            enum: ["User", "Admin", "Theatre Owner"],
+            default: "User"
+        },
+        wishlist: [
+            {
+                type: mongoose.Schema.Types.ObjectId,
+                ref: "Movie"
+            }
+        ]
     },
     { timestamps: true }
 );

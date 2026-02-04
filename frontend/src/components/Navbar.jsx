@@ -12,24 +12,29 @@ const Navbar = () => {
     };
 
     return (
-        <nav className="navbar container">
-            <Link to="/" className="logo">BookMyShow Clone</Link>
-            <ul>
-                {user ? (
-                    <>
-                        {user.role === "admin" && (
-                            <li><Link to="/admin">Admin Dashboard</Link></li>
-                        )}
-                        <li><span>Welcome, {user.name}</span></li>
-                        <li><button onClick={handleLogout} className="btn btn-primary" style={{ padding: "5px 10px", fontSize: "0.9rem" }}>Logout</button></li>
-                    </>
-                ) : (
-                    <>
-                        <li><Link to="/login">Login</Link></li>
-                        <li><Link to="/register">Register</Link></li>
-                    </>
-                )}
-            </ul>
+        <nav className="navbar glass">
+            <div className="container nav-content">
+                <Link to="/" className="logo">BookYourShow</Link>
+                <ul className="nav-links">
+                    {user ? (
+                        <>
+                            {user.role === "admin" && (
+                                <li><Link to="/admin" className="nav-link">Admin</Link></li>
+                            )}
+                            {user.role === "Theatre Owner" && (
+                                <li><Link to="/owner" className="nav-link">Owner</Link></li>
+                            )}
+                            <li><span className="user-name">Hi, {user.name}</span></li>
+                            <li><button onClick={handleLogout} className="btn btn-primary btn-sm">Logout</button></li>
+                        </>
+                    ) : (
+                        <>
+                            <li><Link to="/login" className="nav-link">Login</Link></li>
+                            <li><Link to="/register" className="btn btn-primary btn-sm">Join Now</Link></li>
+                        </>
+                    )}
+                </ul>
+            </div>
         </nav>
     );
 };
