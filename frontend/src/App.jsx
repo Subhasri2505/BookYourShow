@@ -4,9 +4,7 @@ import Navbar from "./components/Navbar";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
-import AdminDashboard from "./pages/AdminDashboard";
-import BookingPage from "./pages/BookingPage";
-import ProtectedRoute from "./components/ProtectedRoute";
+import OwnerDashboard from "./pages/OwnerDashboard";
 
 function App() {
   return (
@@ -14,20 +12,30 @@ function App() {
       <AuthProvider>
         <div className="App">
           <Navbar />
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/login" element={<Login />} />
-            <Route path="/register" element={<Register />} />
-            <Route path="/booking/:id" element={<ProtectedRoute><BookingPage /></ProtectedRoute>} />
-            <Route
-              path="/admin"
-              element={
-                <ProtectedRoute adminOnly={true}>
-                  <AdminDashboard />
-                </ProtectedRoute>
-              }
-            />
-          </Routes>
+          <main>
+            <Routes>
+              <Route path="/" element={<Home />} />
+              <Route path="/login" element={<Login />} />
+              <Route path="/register" element={<Register />} />
+              <Route path="/booking/:id" element={<ProtectedRoute><BookingPage /></ProtectedRoute>} />
+              <Route
+                path="/admin"
+                element={
+                  <ProtectedRoute adminOnly={true}>
+                    <AdminDashboard />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/owner"
+                element={
+                  <ProtectedRoute>
+                    <OwnerDashboard />
+                  </ProtectedRoute>
+                }
+              />
+            </Routes>
+          </main>
         </div>
       </AuthProvider>
     </Router>

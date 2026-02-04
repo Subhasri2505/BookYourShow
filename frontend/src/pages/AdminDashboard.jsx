@@ -17,7 +17,6 @@ const AdminDashboard = () => {
         }
     };
 
-    // Fetch movies on mount and after adding/deleting
     useEffect(() => {
         fetchMovies();
     }, []);
@@ -25,13 +24,13 @@ const AdminDashboard = () => {
     const handleMovieChange = (e) => setMovieForm({ ...movieForm, [e.target.name]: e.target.value });
 
     const handleDeleteMovie = async (id) => {
-        if (window.confirm("Are you sure you want to delete this movie?")) {
+        if (window.confirm("Are you sure? This action is irreversible.")) {
             try {
                 await api.delete(`/movies/${id}`);
-                setMessage("Movie deleted successfully!");
-                fetchMovies(); // Refresh list
+                setMessage("Experience removed successfully!");
+                fetchMovies();
             } catch (error) {
-                setMessage("Failed to delete movie.");
+                setMessage("Failed to remove movie.");
             }
         }
     };
@@ -40,7 +39,7 @@ const AdminDashboard = () => {
         e.preventDefault();
         try {
             await api.post("/movies", movieForm);
-            setMessage("Movie added successfully!");
+            setMessage("New experience added!");
             setMovieForm({ title: "", description: "", duration: "", genre: "", language: "", releaseDate: "", poster: "" });
             fetchMovies();
         } catch (error) {
@@ -49,53 +48,75 @@ const AdminDashboard = () => {
     };
 
     return (
-        <div className="container">
-            <h1 style={{ marginBottom: "20px" }}>Admin Dashboard</h1>
-            {message && <div style={{ marginBottom: "20px", padding: "10px", backgroundColor: "#333", borderRadius: "4px" }}>{message}</div>}
+        <div className="admin-dashboard container">
+            <header className="dashboard-header">
+                <h1>Global <span className="logo">Admin</span> Control</h1>
+                <p>Manage the global catalog of movies and events.</p>
+            </header>
 
-            <div className="card" style={{ maxWidth: "600px", margin: "0 auto" }}>
-                <h2>Add Movie</h2>
-                <form onSubmit={handleAddMovie}>
-                    <div className="form-group"><label>Title</label><input name="title" value={movieForm.title} onChange={handleMovieChange} required /></div>
-                    <div className="form-group"><label>Description</label><input name="description" value={movieForm.description} onChange={handleMovieChange} required /></div>
-                    <div className="form-group"><label>Duration (mins)</label><input type="number" name="duration" value={movieForm.duration} onChange={handleMovieChange} required /></div>
-                    <div className="form-group"><label>Genre</label><input name="genre" value={movieForm.genre} onChange={handleMovieChange} required /></div>
-                    <div className="form-group"><label>Language</label><input name="language" value={movieForm.language} onChange={handleMovieChange} required /></div>
-                    <div className="form-group"><label>Release Date</label><input type="date" name="releaseDate" value={movieForm.releaseDate} onChange={handleMovieChange} required /></div>
-                    <div className="form-group">
-                        <label>Poster URL <small style={{ color: "#888" }}>(Must be a direct image link like .jpg or .png)</small></label>
-                        <input name="poster" value={movieForm.poster} onChange={handleMovieChange} required />
+            {message && (
+                <div className="alert-message glass">
+                    {message}
+                    <button onClick={() => setMessage("")} className="close-btn">×</button>
+                </div>
+            )}
+
+            <div className="dashboard-grid">
+                <section className="form-section card glass">
+                    <h2>Add New Experience</h2>
+                    <form onSubmit={handleAddMovie} className="movie-form">
+                        <div className="input-group">
+                            <label>Movie Title</label>
+                            <input name="title" value={movieForm.title} onChange={handleMovieChange} required placeholder="e.g. Inception" />
+                        </div>
+                        <div className="input-group">
+                            <label>Description</label>
+                            <input name="description" value={movieForm.description} onChange={handleMovieChange} required placeholder="Brief plot summary..." />
+                        </div>
+                        <div className="input-grid-small">
+                            <div className="input-group">
+                                <label>Duration (min)</label>
+                                <input type="number" name="duration" value={movieForm.duration} onChange={handleMovieChange} required />
+                            </div>
+                            <div className="input-group">
+                                <label>Release Date</label>
+                                <input type="date" name="releaseDate" value={movieForm.releaseDate} onChange={handleMovieChange} required />
+                            </div>
+                        </div>
+                        <div className="input-group">
+                            <label>Genre (comma separated)</label>
+                            <input name="genre" value={movieForm.genre} onChange={handleMovieChange} required placeholder="Action, Sci-Fi" />
+                        </div>
+                        <div className="input-group">
+                            <label>Language</label>
+                            <input name="language" value={movieForm.language} onChange={handleMovieChange} required placeholder="English, Hindi" />
+                        </div>
+                        <div className="input-group">
+                            <label>Poster URL</label>
+                            <input name="poster" value={movieForm.poster} onChange={handleMovieChange} required placeholder="https://image-url.com/poster.jpg" />
+                        </div>
+                        <button className="btn btn-primary btn-full">Publish Movie</button>
+                    </form>
+                </section>
+
+                <section className="list-section">
+                    <div className="section-header">
+                        <h2>Existing Experiences</h2>
+                        <span className="count">{existingMovies.length} total</span>
                     </div>
-                    <button className="btn btn-primary">Add Movie</button>
-                </form>
-            </div>
-
-            <div className="card" style={{ marginTop: "20px" }}>
-                <h2>Existing Movies</h2>
-                {existingMovies.length === 0 ? <p>No movies found.</p> : (
-                    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))", gap: "20px", marginTop: "15px" }}>
+                    <div className="movie-list-compact">
                         {existingMovies.map(movie => (
-                            <div key={movie._id} style={{ backgroundColor: "#333", borderRadius: "8px", padding: "10px", textAlign: "center" }}>
-                                <div style={{ height: "200px", overflow: "hidden", marginBottom: "10px" }}>
-                                    <img
-                                        src={movie.poster}
-                                        alt={movie.title}
-                                        referrerPolicy="no-referrer"
-                                        style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: "4px" }}
-                                        onError={(e) => { e.target.onerror = null; e.target.src = "https://via.placeholder.com/150x200?text=No+Image"; }}
-                                    />
+                            <div key={movie._id} className="compact-card glass">
+                                <img src={movie.poster} alt="" onError={(e) => { e.target.onerror = null; e.target.src = "https://via.placeholder.com/60x90"; }} />
+                                <div className="info">
+                                    <h4>{movie.title}</h4>
+                                    <p>{movie.genre}</p>
                                 </div>
-                                <h4 style={{ marginBottom: "5px", fontSize: "0.9rem" }}>{movie.title}</h4>
-                                <button
-                                    onClick={() => handleDeleteMovie(movie._id)}
-                                    style={{ backgroundColor: "#e50914", color: "white", border: "none", padding: "5px 10px", borderRadius: "4px", cursor: "pointer", width: "100%", fontSize: "0.8rem" }}
-                                >
-                                    Delete
-                                </button>
+                                <button onClick={() => handleDeleteMovie(movie._id)} className="delete-icon-btn">🗑️</button>
                             </div>
                         ))}
                     </div>
-                )}
+                </section>
             </div>
         </div>
     );

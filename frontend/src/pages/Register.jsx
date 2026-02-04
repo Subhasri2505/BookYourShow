@@ -24,46 +24,67 @@ const Register = () => {
     };
 
     return (
-        <div className="container" style={{ maxWidth: "400px", marginTop: "50px" }}>
-            <div className="card">
-                <h2 style={{ textAlign: "center", marginBottom: "20px" }}>Register</h2>
-                {error && <div style={{ color: "red", marginBottom: "10px", textAlign: "center" }}>{error}</div>}
-                <form onSubmit={handleSubmit}>
-                    <div className="form-group">
-                        <label>Name</label>
+        <div className="auth-page container">
+            <div className="auth-card glass card">
+                <div className="auth-header">
+                    <h2>Create <span className="logo">Account</span></h2>
+                    <p>Join the community and start booking your experiences.</p>
+                </div>
+                {error && <div className="alert-message glass error-alert">{error}</div>}
+                <form onSubmit={handleSubmit} className="auth-form">
+                    <div className="input-group">
+                        <label>Full Name</label>
                         <input
                             type="text"
                             name="name"
+                            placeholder="John Doe"
                             value={formData.name}
                             onChange={handleChange}
                             required
                         />
                     </div>
-                    <div className="form-group">
-                        <label>Email</label>
+                    <div className="input-group">
+                        <label>Email Address</label>
                         <input
                             type="email"
                             name="email"
+                            placeholder="name@example.com"
                             value={formData.email}
                             onChange={handleChange}
                             required
                         />
                     </div>
-                    <div className="form-group">
+                    <div className="input-group">
                         <label>Password</label>
                         <input
                             type="password"
                             name="password"
+                            placeholder="Minimum 6 characters"
                             value={formData.password}
                             onChange={handleChange}
                             required
                         />
                     </div>
+                    <div className="input-group">
+                        <label>Join As</label>
+                        <select
+                            name="role"
+                            className="glass"
+                            value={formData.role}
+                            onChange={handleChange}
+                        >
+                            <option value="user">User - I want to book tickets</option>
+                            <option value="Theatre Owner">Theatre Owner - I want to list shows</option>
+                        </select>
+                    </div>
 
-                    <button type="submit" className="btn btn-primary" style={{ width: "100%" }}>
-                        Register
+                    <button type="submit" className="btn btn-primary btn-full btn-lg">
+                        Create Account
                     </button>
                 </form>
+                <div className="auth-footer">
+                    <p>Already have an account? <a href="/login">Sign In</a></p>
+                </div>
             </div>
         </div>
     );
